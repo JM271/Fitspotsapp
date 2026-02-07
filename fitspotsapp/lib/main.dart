@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:developer' as developer;
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 void main() {
   runApp(const MyApp());
@@ -28,7 +30,6 @@ class MyApp extends StatelessWidget {
         //
         // This works for code too, not just values: Most code changes can be
         // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
       home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
@@ -105,10 +106,7 @@ class _MyHomePageState extends State<MyHomePage> {
           mainAxisAlignment: .center,
           children: [
             const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
+            Text('$_counter', style: Theme.of(context).textTheme.headlineMedium),
           ],
         ),
       ),
@@ -117,6 +115,131 @@ class _MyHomePageState extends State<MyHomePage> {
         tooltip: 'Increment',
         child: const Icon(Icons.add),
       ),
+    );
+  }
+}
+
+class Session {
+  final String instructor;
+  final String type;
+  final DateTime time;
+  final String location;
+  final int capacity;
+  final double price;
+
+  Session({
+    required this.instructor,
+    required this.type,
+    required this.time,
+    required this.location,
+    required this.capacity,
+    this.price = 0.0,
+  });
+}
+
+class DiscoverScreen extends StatefulWidget {
+  @override
+  _DiscoverScreenState createState() => _DiscoverScreenState();
+}
+
+class _DiscoverScreenState extends State<DiscoverScreen> {
+  late GoogleMapController mapController;
+  final List<Session> sessions = [
+    Session(
+      instructor: 'John Doe',
+      type: 'Yoga',
+      time: DateTime.now().add(Duration(hours: 1)),
+      location: 'Central Park',
+      capacity: 20,
+    ),
+    Session(
+      instructor: 'Jane Smith',
+      type: 'HIIT',
+      time: DateTime.now().add(Duration(hours: 2)),
+      location: 'Local Gym',
+      capacity: 15,
+    ),
+  ];
+  Set<Marker> markers = Set();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Discover Sessions'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.filter_list),
+            onPressed: () {
+              _showFilterDialog();
+            },
+          ),
+        ],
+      ),
+      body: Column(
+        children: <Widget>[
+          Expanded(
+            child: GoogleMap(
+              onMapCreated: (GoogleMapController controller) {
+                mapController = controller;
+                _addMarkers();
+              },
+              initialCameraPosition: CameraPosition(
+                target: LatLng(40.7128, -74.0060), // Example coordinates
+                zoom: 10,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _addMarkers() {
+    for (var session in sessions) {
+      final marker = Marker(
+        markerId: MarkerId(session.instructor),
+        position: LatLng(40.7128, -74.0060), // Example coordinates
+        infoWindow: InfoWindow(title: '${session.type} by ${session.instructor}', snippet: 'Time: ${session.time}'),
+      );
+      setState(() {
+        markers.add(marker);
+      });
+    }
+  }
+
+  void _showFilterDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Filter Sessions'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text('Distance:'),
+              // Add distance filter options here
+              Text('Time:'),
+              // Add time filter options here
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: Text('Apply'),
+              onPressed: () {
+                // Apply filters
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 }

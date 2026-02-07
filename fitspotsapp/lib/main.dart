@@ -66,11 +66,17 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> _widgetOptions = <Widget>[DiscoverScreen(), NotificationsScreen(), InstructorScreen()];
+    final List<Widget> _widgetOptions = <Widget>[
+      HomeScreen(),
+      DiscoverScreen(),
+      NotificationsScreen(),
+      InstructorScreen(),
+    ];
 
     return Scaffold(
       appBar: AppBar(
         title: Text('Fitspots'),
+        elevation: 2,
         actions: [
           IconButton(
             icon: Icon(Icons.logout),
@@ -80,9 +86,100 @@ class _MainNavigationState extends State<MainNavigation> {
           ),
         ],
       ),
+      drawer: Drawer(
+        child: Column(
+          children: [
+            UserAccountsDrawerHeader(
+              accountName: Text(FirebaseAuth.instance.currentUser?.email ?? 'User'),
+              accountEmail: Text('Fitness enthusiast'),
+              currentAccountPicture: CircleAvatar(
+                backgroundColor: Colors.blue.shade700,
+                child: Text(
+                  (FirebaseAuth.instance.currentUser?.email ?? 'U')[0].toUpperCase(),
+                  style: TextStyle(fontSize: 24, color: Colors.white),
+                ),
+              ),
+            ),
+            ListTile(
+              leading: Icon(Icons.home),
+              title: Text('Home'),
+              onTap: () {
+                setState(() => _selectedIndex = 0);
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.explore),
+              title: Text('Discover Classes'),
+              onTap: () {
+                setState(() => _selectedIndex = 1);
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.notifications),
+              title: Text('Notifications'),
+              onTap: () {
+                setState(() => _selectedIndex = 2);
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.school),
+              title: Text('Teach Classes'),
+              onTap: () {
+                setState(() => _selectedIndex = 3);
+                Navigator.pop(context);
+              },
+            ),
+            Divider(),
+            ListTile(
+              leading: Icon(Icons.settings),
+              title: Text('Settings'),
+              onTap: () {
+                Navigator.pop(context);
+                // TODO: Navigate to settings
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.info_outline),
+              title: Text('About Fitspots'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => AboutFitspotsScreen()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.help_outline),
+              title: Text('Help & Support'),
+              onTap: () {
+                Navigator.pop(context);
+                // TODO: Navigate to help
+              },
+            ),
+            Spacer(),
+            Padding(
+              padding: EdgeInsets.all(16),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  icon: Icon(Icons.logout),
+                  label: Text('Sign Out'),
+                  onPressed: () async {
+                    Navigator.pop(context);
+                    await FirebaseAuth.instance.signOut();
+                  },
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade400),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
       body: _widgetOptions[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Discover'),
           BottomNavigationBarItem(icon: Icon(Icons.notifications), label: 'Notifications'),
           BottomNavigationBarItem(icon: Icon(Icons.fitness_center), label: 'Instructor'),
@@ -371,6 +468,439 @@ class EnrollmentStore {
 }
 
 // Screens
+class HomeScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Hero Section
+                Container(
+                  padding: EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Colors.blue.shade400, Colors.blue.shade700],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Discover fitness\nbeyond the gym',
+                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      SizedBox(height: 12),
+                      Text(
+                        'Train differently. Anywhere. Anytime.',
+                        style: TextStyle(color: Colors.white70, fontSize: 16, letterSpacing: 0.3),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 32),
+
+                // Learn About Fitspots
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => AboutFitspotsScreen()));
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue.shade600,
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    child: Text('Learn About Fitspots'),
+                  ),
+                ),
+                SizedBox(height: 32),
+
+                // Upcoming Sessions
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child: Text('Next Available Sessions', style: Theme.of(context).textTheme.titleLarge)),
+                    TextButton(
+                      onPressed: () {
+                        final state = context.findAncestorStateOfType<_MainNavigationState>();
+                        state?.setState(() => state._selectedIndex = 1);
+                      },
+                      child: Text('View All'),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ),
+        ValueListenableBuilder<List<Session>>(
+          valueListenable: SessionStore.sessions,
+          builder: (context, sessions, _) {
+            final upcoming =
+                sessions.where((s) => s.status == SessionStatus.scheduled && s.time.isAfter(DateTime.now())).toList()
+                  ..sort((a, b) => a.time.compareTo(b.time));
+
+            final nextFive = upcoming.take(5).toList();
+
+            if (nextFive.isEmpty) {
+              return SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  child: Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(
+                        child: Text('No upcoming sessions available', style: TextStyle(color: Colors.grey)),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            return SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final session = nextFive[index];
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                  child: _UpcomingSessionCard(session: session),
+                );
+              }, childCount: nextFive.length),
+            );
+          },
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Column(
+              children: [
+                // CTA
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      // Navigate to Discover tab
+                      final state = context.findAncestorStateOfType<_MainNavigationState>();
+                      state?.setState(() => state._selectedIndex = 1);
+                    },
+                    icon: Icon(Icons.map),
+                    label: Text('Start Exploring'),
+                    style: ElevatedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      backgroundColor: Colors.blue.shade600,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 24),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PillarCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+
+  const _PillarCard({required this.icon, required this.title, required this.subtitle, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+              child: Icon(icon, color: color, size: 28),
+            ),
+            SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleMedium),
+                  SizedBox(height: 4),
+                  Text(subtitle, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BrandPillar extends StatelessWidget {
+  final String title;
+  final String description;
+
+  const _BrandPillar(this.title, this.description);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: (MediaQuery.of(context).size.width - 64) / 2, // Half width minus padding and spacing
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey.shade300),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.labelLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
+          SizedBox(height: 6),
+          Text(
+            description,
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UpcomingSessionCard extends StatelessWidget {
+  final Session session;
+
+  const _UpcomingSessionCard({required this.session});
+
+  @override
+  Widget build(BuildContext context) {
+    final DateFormat formatter = DateFormat('EEE, MMM d • h:mm a');
+    final spotsLeft = session.capacity - session.enrolled;
+
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          Navigator.pushNamed(context, '/sessionDetail', arguments: session);
+        },
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(color: Colors.blue.shade100, borderRadius: BorderRadius.circular(6)),
+                    child: Text(
+                      session.type,
+                      style: TextStyle(color: Colors.blue.shade700, fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  Spacer(),
+                  Text(
+                    '\$${session.price.toStringAsFixed(0)}',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green.shade700),
+                  ),
+                ],
+              ),
+              SizedBox(height: 12),
+              Text(
+                session.title,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(Icons.person, size: 16, color: Colors.grey),
+                  SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      session.instructorName,
+                      style: TextStyle(color: Colors.grey[700], fontSize: 14),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 6),
+              Row(
+                children: [
+                  Icon(Icons.access_time, size: 16, color: Colors.grey),
+                  SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      '${formatter.format(session.time)} • ${session.duration} min',
+                      style: TextStyle(color: Colors.grey[700], fontSize: 14),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 6),
+              Row(
+                children: [
+                  Icon(Icons.location_on, size: 16, color: Colors.grey),
+                  SizedBox(width: 6),
+                  Expanded(
+                    child: Text(session.location, style: TextStyle(color: Colors.grey[700], fontSize: 14)),
+                  ),
+                ],
+              ),
+              SizedBox(height: 12),
+              Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: spotsLeft <= 5 ? Colors.orange.shade100 : Colors.green.shade100,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      '$spotsLeft spots left',
+                      style: TextStyle(
+                        color: spotsLeft <= 5 ? Colors.orange.shade700 : Colors.green.shade700,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Spacer(),
+                  Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AboutFitspotsScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('About Fitspots')),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Hero Section
+                  Container(
+                    padding: EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Colors.blue.shade400, Colors.blue.shade700],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Discover fitness\nbeyond the gym',
+                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        Text(
+                          'Explore movement. Meet people. Push boundaries.',
+                          style: TextStyle(color: Colors.white70, fontSize: 16, letterSpacing: 0.3),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 32),
+
+                  // Core Pillars
+                  Text('Why Fitspots', style: Theme.of(context).textTheme.titleLarge),
+                  SizedBox(height: 16),
+                  _PillarCard(
+                    icon: Icons.flash_on,
+                    title: 'New Training',
+                    subtitle: 'Break routine. Try formats you\'d never search for.',
+                    color: Colors.amber,
+                  ),
+                  SizedBox(height: 12),
+                  _PillarCard(
+                    icon: Icons.people,
+                    title: 'New People',
+                    subtitle: 'Low-friction social fitness. No gym commitment.',
+                    color: Colors.pink,
+                  ),
+                  SizedBox(height: 12),
+                  _PillarCard(
+                    icon: Icons.trending_up,
+                    title: 'New Abilities',
+                    subtitle: 'Progressive exposure. Skill growth in real settings.',
+                    color: Colors.green,
+                  ),
+                  SizedBox(height: 12),
+                  _PillarCard(
+                    icon: Icons.explore,
+                    title: 'New Frontiers',
+                    subtitle: 'Outdoors, pop-ups, unfamiliar places.',
+                    color: Colors.orange,
+                  ),
+                  SizedBox(height: 32),
+
+                  // Brand Pillars Section
+                  Text('Our Promise', style: Theme.of(context).textTheme.titleLarge),
+                  SizedBox(height: 16),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      _BrandPillar('Spontaneity', 'Real-time, low commitment'),
+                      _BrandPillar('Accessibility', 'No contracts, no intimidation'),
+                      _BrandPillar('Community', 'Human-scale, local, face-to-face'),
+                      _BrandPillar('Exploration', 'Places, people, practices'),
+                    ],
+                  ),
+                  SizedBox(height: 32),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class SignInScreen extends StatefulWidget {
   @override
   _SignInScreenState createState() => _SignInScreenState();

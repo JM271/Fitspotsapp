@@ -15,10 +15,7 @@ class FitspotsApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Fitspots',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        fontFamily: 'monospace',
-      ),
+      theme: ThemeData(primarySwatch: Colors.blue, fontFamily: 'monospace'),
       home: AuthGate(),
       routes: {
         '/signin': (context) => SignInScreen(),

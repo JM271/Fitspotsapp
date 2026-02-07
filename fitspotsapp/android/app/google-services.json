@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "577781333265",
+    "project_id": "fitspots-app",
+    "storage_bucket": "fitspots-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:577781333265:android:968a4f88d423428783a0b0",
+        "android_client_info": {
+          "package_name": "com.example.fitspotsapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxk6oXiqIY6-QIYeh1mU4lwTDvLeP4cKU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

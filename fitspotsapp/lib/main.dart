@@ -26,11 +26,15 @@ class FitspotsApp extends StatelessWidget {
       onGenerateRoute: (settings) {
         if (settings.name == '/sessionDetail') {
           final session = settings.arguments as Session;
-          return MaterialPageRoute(builder: (_) => SessionDetailScreen(session: session));
+          return MaterialPageRoute(
+            builder: (_) => SessionDetailScreen(session: session),
+          );
         }
         if (settings.name == '/enroll') {
           final session = settings.arguments as Session;
-          return MaterialPageRoute(builder: (_) => EnrollScreen(session: session));
+          return MaterialPageRoute(
+            builder: (_) => EnrollScreen(session: session),
+          );
         }
         return null;
       },
@@ -90,12 +94,15 @@ class _MainNavigationState extends State<MainNavigation> {
         child: Column(
           children: [
             UserAccountsDrawerHeader(
-              accountName: Text(FirebaseAuth.instance.currentUser?.email ?? 'User'),
+              accountName: Text(
+                FirebaseAuth.instance.currentUser?.email ?? 'User',
+              ),
               accountEmail: Text('Fitness enthusiast'),
               currentAccountPicture: CircleAvatar(
                 backgroundColor: Colors.blue.shade700,
                 child: Text(
-                  (FirebaseAuth.instance.currentUser?.email ?? 'U')[0].toUpperCase(),
+                  (FirebaseAuth.instance.currentUser?.email ?? 'U')[0]
+                      .toUpperCase(),
                   style: TextStyle(fontSize: 24, color: Colors.white),
                 ),
               ),
@@ -146,7 +153,10 @@ class _MainNavigationState extends State<MainNavigation> {
               title: Text('About Fitspots'),
               onTap: () {
                 Navigator.pop(context);
-                Navigator.push(context, MaterialPageRoute(builder: (_) => AboutFitspotsScreen()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => AboutFitspotsScreen()),
+                );
               },
             ),
             ListTile(
@@ -169,7 +179,9 @@ class _MainNavigationState extends State<MainNavigation> {
                     Navigator.pop(context);
                     await FirebaseAuth.instance.signOut();
                   },
-                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade400),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red.shade400,
+                  ),
                 ),
               ),
             ),
@@ -181,8 +193,14 @@ class _MainNavigationState extends State<MainNavigation> {
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
           BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Discover'),
-          BottomNavigationBarItem(icon: Icon(Icons.notifications), label: 'Notifications'),
-          BottomNavigationBarItem(icon: Icon(Icons.fitness_center), label: 'Instructor'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.notifications),
+            label: 'Notifications',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.fitness_center),
+            label: 'Instructor',
+          ),
         ],
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -251,7 +269,9 @@ class Session {
 }
 
 class SessionStore {
-  static final ValueNotifier<List<Session>> sessions = ValueNotifier(<Session>[]);
+  static final ValueNotifier<List<Session>> sessions = ValueNotifier(
+    <Session>[],
+  );
   static bool _seeded = false;
 
   static void ensureSeeded() {
@@ -452,9 +472,12 @@ extension SessionCopy on Session {
 }
 
 class EnrollmentStore {
-  static final ValueNotifier<Set<String>> enrolledIds = ValueNotifier(<String>{});
+  static final ValueNotifier<Set<String>> enrolledIds = ValueNotifier(
+    <String>{},
+  );
 
-  static bool isEnrolled(String sessionId) => enrolledIds.value.contains(sessionId);
+  static bool isEnrolled(String sessionId) =>
+      enrolledIds.value.contains(sessionId);
 
   static void enroll(String sessionId) {
     enrolledIds.value = {...enrolledIds.value, sessionId};
@@ -495,16 +518,21 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Discover fitness\nbeyond the gym',
-                        style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
-                        ),
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.5,
+                            ),
                       ),
                       SizedBox(height: 12),
                       Text(
                         'Train differently. Anywhere. Anytime.',
-                        style: TextStyle(color: Colors.white70, fontSize: 16, letterSpacing: 0.3),
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 16,
+                          letterSpacing: 0.3,
+                        ),
                       ),
                     ],
                   ),
@@ -516,7 +544,12 @@ class HomeScreen extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => AboutFitspotsScreen()));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AboutFitspotsScreen(),
+                        ),
+                      );
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue.shade600,
@@ -531,10 +564,16 @@ class HomeScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(child: Text('Next Available Sessions', style: Theme.of(context).textTheme.titleLarge)),
+                    Expanded(
+                      child: Text(
+                        'Next Available Sessions',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
                     TextButton(
                       onPressed: () {
-                        final state = context.findAncestorStateOfType<_MainNavigationState>();
+                        final state = context
+                            .findAncestorStateOfType<_MainNavigationState>();
                         state?.setState(() => state._selectedIndex = 1);
                       },
                       child: Text('View All'),
@@ -550,7 +589,13 @@ class HomeScreen extends StatelessWidget {
           valueListenable: SessionStore.sessions,
           builder: (context, sessions, _) {
             final upcoming =
-                sessions.where((s) => s.status == SessionStatus.scheduled && s.time.isAfter(DateTime.now())).toList()
+                sessions
+                    .where(
+                      (s) =>
+                          s.status == SessionStatus.scheduled &&
+                          s.time.isAfter(DateTime.now()),
+                    )
+                    .toList()
                   ..sort((a, b) => a.time.compareTo(b.time));
 
             final nextFive = upcoming.take(5).toList();
@@ -563,7 +608,10 @@ class HomeScreen extends StatelessWidget {
                     child: Padding(
                       padding: EdgeInsets.all(24),
                       child: Center(
-                        child: Text('No upcoming sessions available', style: TextStyle(color: Colors.grey)),
+                        child: Text(
+                          'No upcoming sessions available',
+                          style: TextStyle(color: Colors.grey),
+                        ),
                       ),
                     ),
                   ),
@@ -593,7 +641,8 @@ class HomeScreen extends StatelessWidget {
                   child: ElevatedButton.icon(
                     onPressed: () {
                       // Navigate to Discover tab
-                      final state = context.findAncestorStateOfType<_MainNavigationState>();
+                      final state = context
+                          .findAncestorStateOfType<_MainNavigationState>();
                       state?.setState(() => state._selectedIndex = 1);
                     },
                     icon: Icon(Icons.map),
@@ -620,7 +669,12 @@ class _PillarCard extends StatelessWidget {
   final String subtitle;
   final Color color;
 
-  const _PillarCard({required this.icon, required this.title, required this.subtitle, required this.color});
+  const _PillarCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -634,7 +688,10 @@ class _PillarCard extends StatelessWidget {
           children: [
             Container(
               padding: EdgeInsets.all(12),
-              decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
               child: Icon(icon, color: color, size: 28),
             ),
             SizedBox(width: 16),
@@ -644,7 +701,10 @@ class _PillarCard extends StatelessWidget {
                 children: [
                   Text(title, style: Theme.of(context).textTheme.titleMedium),
                   SizedBox(height: 4),
-                  Text(subtitle, style: TextStyle(color: Colors.grey[600], fontSize: 14)),
+                  Text(
+                    subtitle,
+                    style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                  ),
                 ],
               ),
             ),
@@ -664,7 +724,9 @@ class _BrandPillar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: (MediaQuery.of(context).size.width - 64) / 2, // Half width minus padding and spacing
+      width:
+          (MediaQuery.of(context).size.width - 64) /
+          2, // Half width minus padding and spacing
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade300),
@@ -673,7 +735,12 @@ class _BrandPillar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.labelLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.labelLarge,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           SizedBox(height: 6),
           Text(
             description,
@@ -714,23 +781,36 @@ class _UpcomingSessionCard extends StatelessWidget {
                 children: [
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(color: Colors.blue.shade100, borderRadius: BorderRadius.circular(6)),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade100,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
                     child: Text(
                       session.type,
-                      style: TextStyle(color: Colors.blue.shade700, fontSize: 12, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: Colors.blue.shade700,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   Spacer(),
                   Text(
                     '\$${session.price.toStringAsFixed(0)}',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green.shade700),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.green.shade700,
+                    ),
                   ),
                 ],
               ),
               SizedBox(height: 12),
               Text(
                 session.title,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
               SizedBox(height: 8),
               Row(
@@ -766,7 +846,10 @@ class _UpcomingSessionCard extends StatelessWidget {
                   Icon(Icons.location_on, size: 16, color: Colors.grey),
                   SizedBox(width: 6),
                   Expanded(
-                    child: Text(session.location, style: TextStyle(color: Colors.grey[700], fontSize: 14)),
+                    child: Text(
+                      session.location,
+                      style: TextStyle(color: Colors.grey[700], fontSize: 14),
+                    ),
                   ),
                 ],
               ),
@@ -776,13 +859,17 @@ class _UpcomingSessionCard extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: spotsLeft <= 5 ? Colors.orange.shade100 : Colors.green.shade100,
+                      color: spotsLeft <= 5
+                          ? Colors.orange.shade100
+                          : Colors.green.shade100,
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       '$spotsLeft spots left',
                       style: TextStyle(
-                        color: spotsLeft <= 5 ? Colors.orange.shade700 : Colors.green.shade700,
+                        color: spotsLeft <= 5
+                            ? Colors.orange.shade700
+                            : Colors.green.shade700,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -829,16 +916,21 @@ class AboutFitspotsScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Discover fitness\nbeyond the gym',
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
-                          ),
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.5,
+                              ),
                         ),
                         SizedBox(height: 12),
                         Text(
                           'Explore movement. Meet people. Push boundaries.',
-                          style: TextStyle(color: Colors.white70, fontSize: 16, letterSpacing: 0.3),
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 16,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                       ],
                     ),
@@ -846,12 +938,16 @@ class AboutFitspotsScreen extends StatelessWidget {
                   SizedBox(height: 32),
 
                   // Core Pillars
-                  Text('Why Fitspots', style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    'Why Fitspots',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   SizedBox(height: 16),
                   _PillarCard(
                     icon: Icons.flash_on,
                     title: 'New Training',
-                    subtitle: 'Break routine. Try formats you\'d never search for.',
+                    subtitle:
+                        'Break routine. Try formats you\'d never search for.',
                     color: Colors.amber,
                   ),
                   SizedBox(height: 12),
@@ -865,7 +961,8 @@ class AboutFitspotsScreen extends StatelessWidget {
                   _PillarCard(
                     icon: Icons.trending_up,
                     title: 'New Abilities',
-                    subtitle: 'Progressive exposure. Skill growth in real settings.',
+                    subtitle:
+                        'Progressive exposure. Skill growth in real settings.',
                     color: Colors.green,
                   ),
                   SizedBox(height: 12),
@@ -878,15 +975,24 @@ class AboutFitspotsScreen extends StatelessWidget {
                   SizedBox(height: 32),
 
                   // Brand Pillars Section
-                  Text('Our Promise', style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    'Our Promise',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   SizedBox(height: 16),
                   Wrap(
                     spacing: 12,
                     runSpacing: 12,
                     children: [
                       _BrandPillar('Spontaneity', 'Real-time, low commitment'),
-                      _BrandPillar('Accessibility', 'No contracts, no intimidation'),
-                      _BrandPillar('Community', 'Human-scale, local, face-to-face'),
+                      _BrandPillar(
+                        'Accessibility',
+                        'No contracts, no intimidation',
+                      ),
+                      _BrandPillar(
+                        'Community',
+                        'Human-scale, local, face-to-face',
+                      ),
                       _BrandPillar('Exploration', 'Places, people, practices'),
                     ],
                   ),
@@ -930,19 +1036,34 @@ class _SignInScreenState extends State<SignInScreen> {
       final email = _emailController.text.trim();
       final password = _passwordController.text;
       if (email.isEmpty || password.isEmpty) {
-        throw FirebaseAuthException(code: 'missing-fields', message: 'Email and password are required.');
+        throw FirebaseAuthException(
+          code: 'missing-fields',
+          message: 'Email and password are required.',
+        );
       }
 
       if (_isSignUp) {
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(email: email, password: password);
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
       } else {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
       }
     } on FirebaseAuthException catch (e) {
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _errorMessage = e.message ?? 'Authentication failed. Please try again.';
       });
     } catch (_) {
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _errorMessage = 'Something went wrong. Please try again.';
       });
@@ -974,7 +1095,9 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  _isSignUp ? 'Start hosting or joining sessions today.' : 'Sign in to discover live sessions nearby.',
+                  _isSignUp
+                      ? 'Start hosting or joining sessions today.'
+                      : 'Sign in to discover live sessions nearby.',
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(height: 24),
@@ -997,7 +1120,11 @@ class _SignInScreenState extends State<SignInScreen> {
                 ElevatedButton(
                   onPressed: _isLoading ? null : _submit,
                   child: _isLoading
-                      ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : Text(_isSignUp ? 'Create account' : 'Sign in'),
                 ),
                 TextButton(
@@ -1008,7 +1135,11 @@ class _SignInScreenState extends State<SignInScreen> {
                             _isSignUp = !_isSignUp;
                           });
                         },
-                  child: Text(_isSignUp ? 'Have an account? Sign in' : 'New here? Create account'),
+                  child: Text(
+                    _isSignUp
+                        ? 'Have an account? Sign in'
+                        : 'New here? Create account',
+                  ),
                 ),
               ],
             ),
@@ -1029,11 +1160,41 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   // Example Instructors
   final List<Instructor> instructors = [
-    Instructor(id: 'inst_001', name: 'Sarah Chen', specialty: 'HIIT & Cardio', rating: 4.8, reviews: 127),
-    Instructor(id: 'inst_002', name: 'Marcus Thompson', specialty: 'Strength & Bootcamp', rating: 4.9, reviews: 156),
-    Instructor(id: 'inst_003', name: 'Emma Rodriguez', specialty: 'Yoga & Mobility', rating: 4.7, reviews: 98),
-    Instructor(id: 'inst_004', name: 'Alex Kim', specialty: 'CrossFit', rating: 4.6, reviews: 84),
-    Instructor(id: 'inst_005', name: 'Jordan Blake', specialty: 'Pilates & Core', rating: 4.8, reviews: 112),
+    Instructor(
+      id: 'inst_001',
+      name: 'Sarah Chen',
+      specialty: 'HIIT & Cardio',
+      rating: 4.8,
+      reviews: 127,
+    ),
+    Instructor(
+      id: 'inst_002',
+      name: 'Marcus Thompson',
+      specialty: 'Strength & Bootcamp',
+      rating: 4.9,
+      reviews: 156,
+    ),
+    Instructor(
+      id: 'inst_003',
+      name: 'Emma Rodriguez',
+      specialty: 'Yoga & Mobility',
+      rating: 4.7,
+      reviews: 98,
+    ),
+    Instructor(
+      id: 'inst_004',
+      name: 'Alex Kim',
+      specialty: 'CrossFit',
+      rating: 4.6,
+      reviews: 84,
+    ),
+    Instructor(
+      id: 'inst_005',
+      name: 'Jordan Blake',
+      specialty: 'Pilates & Core',
+      rating: 4.8,
+      reviews: 112,
+    ),
   ];
 
   @override
@@ -1050,7 +1211,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           position: LatLng(session.latitude, session.longitude),
           infoWindow: InfoWindow(
             title: '${session.title} • ${session.type}',
-            snippet: '${session.location} • ${session.enrolled}/${session.capacity} spots',
+            snippet:
+                '${session.location} • ${session.enrolled}/${session.capacity} spots',
           ),
           onTap: () {
             Navigator.pushNamed(context, '/sessionDetail', arguments: session);
@@ -1060,7 +1222,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
   }
 
   bool _isVisible(Session session) {
-    return session.status != SessionStatus.canceled && session.status != SessionStatus.ended;
+    return session.status != SessionStatus.canceled &&
+        session.status != SessionStatus.ended;
   }
 
   @override
@@ -1089,7 +1252,10 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                   onMapCreated: (GoogleMapController controller) {
                     mapController = controller;
                   },
-                  initialCameraPosition: CameraPosition(target: LatLng(40.7580, -73.9855), zoom: 12),
+                  initialCameraPosition: CameraPosition(
+                    target: LatLng(40.7580, -73.9855),
+                    zoom: 12,
+                  ),
                   markers: markers,
                 ),
               ),
@@ -1141,7 +1307,8 @@ class SessionDetailScreen extends StatelessWidget {
 
   const SessionDetailScreen({super.key, required this.session});
 
-  String _formatTime(DateTime time) => DateFormat('EEE, MMM d • h:mm a').format(time);
+  String _formatTime(DateTime time) =>
+      DateFormat('EEE, MMM d • h:mm a').format(time);
 
   String _statusLabel(SessionStatus status) {
     switch (status) {
@@ -1159,7 +1326,9 @@ class SessionDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spotsLeft = session.capacity - session.enrolled;
-    final isUnavailable = session.status == SessionStatus.canceled || session.status == SessionStatus.ended;
+    final isUnavailable =
+        session.status == SessionStatus.canceled ||
+        session.status == SessionStatus.ended;
     return Scaffold(
       appBar: AppBar(title: Text('Session Details')),
       body: Padding(
@@ -1167,7 +1336,10 @@ class SessionDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(session.title, style: Theme.of(context).textTheme.headlineSmall),
+            Text(
+              session.title,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
             SizedBox(height: 4),
             Text(session.type),
             SizedBox(height: 8),
@@ -1181,7 +1353,9 @@ class SessionDetailScreen extends StatelessWidget {
             Text('Capacity: ${session.enrolled}/${session.capacity}'),
             Text('Spots left: ${spotsLeft < 0 ? 0 : spotsLeft}'),
             SizedBox(height: 8),
-            Text('Price: ${session.price == 0 ? 'Free' : '\$${session.price.toStringAsFixed(2)}'}'),
+            Text(
+              'Price: ${session.price == 0 ? 'Free' : '\$${session.price.toStringAsFixed(2)}'}',
+            ),
             Spacer(),
             ValueListenableBuilder<Set<String>>(
               valueListenable: EnrollmentStore.enrolledIds,
@@ -1198,11 +1372,17 @@ class SessionDetailScreen extends StatelessWidget {
                           : () {
                               if (isEnrolled) {
                                 EnrollmentStore.cancel(session.id);
-                                ScaffoldMessenger.of(
-                                  context,
-                                ).showSnackBar(SnackBar(content: Text('Enrollment canceled.')));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Enrollment canceled.'),
+                                  ),
+                                );
                               } else {
-                                Navigator.pushNamed(context, '/enroll', arguments: session);
+                                Navigator.pushNamed(
+                                  context,
+                                  '/enroll',
+                                  arguments: session,
+                                );
                               }
                             },
                       child: Text(isEnrolled ? 'Cancel Enrollment' : 'Enroll'),
@@ -1210,7 +1390,10 @@ class SessionDetailScreen extends StatelessWidget {
                     if (isFull && !isEnrolled)
                       Padding(
                         padding: EdgeInsets.only(top: 8),
-                        child: Text('Session is full', style: TextStyle(color: Colors.red)),
+                        child: Text(
+                          'Session is full',
+                          style: TextStyle(color: Colors.red),
+                        ),
                       ),
                     if (isUnavailable)
                       Padding(
@@ -1236,12 +1419,15 @@ class EnrollScreen extends StatelessWidget {
 
   const EnrollScreen({super.key, required this.session});
 
-  String _formatTime(DateTime time) => DateFormat('EEE, MMM d • h:mm a').format(time);
+  String _formatTime(DateTime time) =>
+      DateFormat('EEE, MMM d • h:mm a').format(time);
 
   @override
   Widget build(BuildContext context) {
     final spotsLeft = session.capacity - session.enrolled;
-    final isUnavailable = session.status == SessionStatus.canceled || session.status == SessionStatus.ended;
+    final isUnavailable =
+        session.status == SessionStatus.canceled ||
+        session.status == SessionStatus.ended;
     final isFull = session.enrolled >= session.capacity;
     final canConfirm = !isUnavailable && !isFull;
     return Scaffold(
@@ -1251,7 +1437,10 @@ class EnrollScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(session.title, style: Theme.of(context).textTheme.headlineSmall),
+            Text(
+              session.title,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
             SizedBox(height: 4),
             Text(session.type),
             SizedBox(height: 8),
@@ -1260,12 +1449,17 @@ class EnrollScreen extends StatelessWidget {
             Text('Location: ${session.location}'),
             Text('Spots left: ${spotsLeft < 0 ? 0 : spotsLeft}'),
             SizedBox(height: 12),
-            Text('Price: ${session.price == 0 ? 'Free' : '\$${session.price.toStringAsFixed(2)}'}'),
+            Text(
+              'Price: ${session.price == 0 ? 'Free' : '\$${session.price.toStringAsFixed(2)}'}',
+            ),
             Spacer(),
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('Back')),
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text('Back'),
+                  ),
                 ),
                 SizedBox(width: 12),
                 Expanded(
@@ -1274,9 +1468,9 @@ class EnrollScreen extends StatelessWidget {
                         ? () {
                             EnrollmentStore.enroll(session.id);
                             Navigator.pop(context);
-                            ScaffoldMessenger.of(
-                              context,
-                            ).showSnackBar(SnackBar(content: Text('Enrollment confirmed!')));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Enrollment confirmed!')),
+                            );
                           }
                         : null,
                     child: Text('Confirm'),
@@ -1287,12 +1481,18 @@ class EnrollScreen extends StatelessWidget {
             if (isUnavailable)
               Padding(
                 padding: EdgeInsets.only(top: 12),
-                child: Text('This session is no longer available.', style: TextStyle(color: Colors.red)),
+                child: Text(
+                  'This session is no longer available.',
+                  style: TextStyle(color: Colors.red),
+                ),
               ),
             if (isFull)
               Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: Text('This session is full.', style: TextStyle(color: Colors.red)),
+                child: Text(
+                  'This session is full.',
+                  style: TextStyle(color: Colors.red),
+                ),
               ),
           ],
         ),
@@ -1356,7 +1556,10 @@ class _InstructorScreenState extends State<InstructorScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Create Session', style: Theme.of(context).textTheme.titleLarge),
+                    Text(
+                      'Create Session',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                     SizedBox(height: 12),
                     TextField(
                       controller: titleController,
@@ -1365,34 +1568,44 @@ class _InstructorScreenState extends State<InstructorScreen> {
                     SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       value: type,
-                      items: [
-                        'HIIT',
-                        'Yoga',
-                        'Bootcamp',
-                        'Strength',
-                        'Mobility',
-                        'Pilates',
-                        'CrossFit',
-                      ].map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
-                      onChanged: (value) => setSheetState(() => type = value ?? type),
+                      items:
+                          [
+                                'HIIT',
+                                'Yoga',
+                                'Bootcamp',
+                                'Strength',
+                                'Mobility',
+                                'Pilates',
+                                'CrossFit',
+                              ]
+                              .map(
+                                (t) =>
+                                    DropdownMenuItem(value: t, child: Text(t)),
+                              )
+                              .toList(),
+                      onChanged: (value) =>
+                          setSheetState(() => type = value ?? type),
                       decoration: InputDecoration(labelText: 'Training Type'),
                     ),
                     SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       value: difficulty,
-                      items: [
-                        'Beginner',
-                        'Intermediate',
-                        'Advanced',
-                      ].map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
-                      onChanged: (value) => setSheetState(() => difficulty = value ?? difficulty),
+                      items: ['Beginner', 'Intermediate', 'Advanced']
+                          .map(
+                            (d) => DropdownMenuItem(value: d, child: Text(d)),
+                          )
+                          .toList(),
+                      onChanged: (value) =>
+                          setSheetState(() => difficulty = value ?? difficulty),
                       decoration: InputDecoration(labelText: 'Difficulty'),
                     ),
                     SizedBox(height: 12),
                     TextField(
                       controller: durationController,
                       keyboardType: TextInputType.number,
-                      decoration: InputDecoration(labelText: 'Duration (minutes)'),
+                      decoration: InputDecoration(
+                        labelText: 'Duration (minutes)',
+                      ),
                     ),
                     SizedBox(height: 12),
                     TextField(
@@ -1411,7 +1624,8 @@ class _InstructorScreenState extends State<InstructorScreen> {
                       contentPadding: EdgeInsets.zero,
                       title: Text('Starting now'),
                       value: startNow,
-                      onChanged: (value) => setSheetState(() => startNow = value),
+                      onChanged: (value) =>
+                          setSheetState(() => startNow = value),
                     ),
                     if (!startNow) ...[
                       Text('Start in ${startInHours.toInt()} hours'),
@@ -1421,18 +1635,23 @@ class _InstructorScreenState extends State<InstructorScreen> {
                         max: 24,
                         divisions: 23,
                         label: '${startInHours.toInt()}h',
-                        onChanged: (value) => setSheetState(() => startInHours = value),
+                        onChanged: (value) =>
+                            setSheetState(() => startInHours = value),
                       ),
                     ],
                     SizedBox(height: 12),
                     TextField(
                       controller: locationController,
-                      decoration: InputDecoration(labelText: 'Outdoor location (e.g., Central Park)'),
+                      decoration: InputDecoration(
+                        labelText: 'Outdoor location (e.g., Central Park)',
+                      ),
                     ),
                     SizedBox(height: 12),
                     TextField(
                       controller: venueController,
-                      decoration: InputDecoration(labelText: 'Indoor venue (optional)'),
+                      decoration: InputDecoration(
+                        labelText: 'Indoor venue (optional)',
+                      ),
                     ),
                     SizedBox(height: 12),
                     Row(
@@ -1460,17 +1679,25 @@ class _InstructorScreenState extends State<InstructorScreen> {
                         final title = titleController.text.trim().isEmpty
                             ? '$type Session'
                             : titleController.text.trim();
-                        final locationText = venueController.text.trim().isNotEmpty
+                        final locationText =
+                            venueController.text.trim().isNotEmpty
                             ? venueController.text.trim()
                             : locationController.text.trim();
-                        final capacity = int.tryParse(capacityController.text) ?? 20;
-                        final duration = int.tryParse(durationController.text) ?? 60;
-                        final price = double.tryParse(priceController.text) ?? 0.0;
-                        final latitude = double.tryParse(latController.text) ?? 40.7580;
-                        final longitude = double.tryParse(lngController.text) ?? -73.9855;
+                        final capacity =
+                            int.tryParse(capacityController.text) ?? 20;
+                        final duration =
+                            int.tryParse(durationController.text) ?? 60;
+                        final price =
+                            double.tryParse(priceController.text) ?? 0.0;
+                        final latitude =
+                            double.tryParse(latController.text) ?? 40.7580;
+                        final longitude =
+                            double.tryParse(lngController.text) ?? -73.9855;
                         final startTime = startNow
                             ? DateTime.now()
-                            : DateTime.now().add(Duration(hours: startInHours.toInt()));
+                            : DateTime.now().add(
+                                Duration(hours: startInHours.toInt()),
+                              );
 
                         final session = Session(
                           id: 'sess_${DateTime.now().millisecondsSinceEpoch}',
@@ -1480,19 +1707,25 @@ class _InstructorScreenState extends State<InstructorScreen> {
                           type: type,
                           time: startTime,
                           duration: duration,
-                          location: locationText.isEmpty ? 'Custom Location' : locationText,
+                          location: locationText.isEmpty
+                              ? 'Custom Location'
+                              : locationText,
                           latitude: latitude,
                           longitude: longitude,
                           capacity: capacity,
                           enrolled: 0,
                           price: price,
                           difficulty: difficulty,
-                          status: startNow ? SessionStatus.live : SessionStatus.scheduled,
+                          status: startNow
+                              ? SessionStatus.live
+                              : SessionStatus.scheduled,
                         );
 
                         SessionStore.addSession(session);
                         Navigator.pop(context);
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Session created.')));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Session created.')),
+                        );
                       },
                       child: Text('Create Session'),
                     ),
@@ -1510,11 +1743,16 @@ class _InstructorScreenState extends State<InstructorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton(onPressed: _openCreateSessionSheet, child: Icon(Icons.add)),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openCreateSessionSheet,
+        child: Icon(Icons.add),
+      ),
       body: ValueListenableBuilder<List<Session>>(
         valueListenable: SessionStore.sessions,
         builder: (context, sessions, _) {
-          final mySessions = sessions.where((s) => s.instructorId == _instructorId).toList();
+          final mySessions = sessions
+              .where((s) => s.instructorId == _instructorId)
+              .toList();
           if (mySessions.isEmpty) {
             return Center(child: Text('No sessions yet. Tap + to create one.'));
           }
@@ -1529,7 +1767,10 @@ class _InstructorScreenState extends State<InstructorScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(session.title, style: Theme.of(context).textTheme.titleMedium),
+                      Text(
+                        session.title,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                       SizedBox(height: 4),
                       Text('${session.type} • ${session.difficulty}'),
                       Text('Time: ${_dateFormat.format(session.time)}'),
@@ -1541,23 +1782,35 @@ class _InstructorScreenState extends State<InstructorScreen> {
                           if (session.status == SessionStatus.scheduled)
                             TextButton(
                               onPressed: () {
-                                SessionStore.updateSession(session.copyWith(status: SessionStatus.live));
+                                SessionStore.updateSession(
+                                  session.copyWith(status: SessionStatus.live),
+                                );
                               },
                               child: Text('Go Live'),
                             ),
                           if (session.status == SessionStatus.live)
                             TextButton(
                               onPressed: () {
-                                SessionStore.updateSession(session.copyWith(status: SessionStatus.ended));
+                                SessionStore.updateSession(
+                                  session.copyWith(status: SessionStatus.ended),
+                                );
                               },
                               child: Text('End Session'),
                             ),
-                          if (session.status != SessionStatus.canceled && session.status != SessionStatus.ended)
+                          if (session.status != SessionStatus.canceled &&
+                              session.status != SessionStatus.ended)
                             TextButton(
                               onPressed: () {
-                                SessionStore.updateSession(session.copyWith(status: SessionStatus.canceled));
+                                SessionStore.updateSession(
+                                  session.copyWith(
+                                    status: SessionStatus.canceled,
+                                  ),
+                                );
                               },
-                              child: Text('Cancel', style: TextStyle(color: Colors.red)),
+                              child: Text(
+                                'Cancel',
+                                style: TextStyle(color: Colors.red),
+                              ),
                             ),
                         ],
                       ),
